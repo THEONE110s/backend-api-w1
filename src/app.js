@@ -1,11 +1,26 @@
 const express = require('express');
+const repairRequestRoutes = require('./routes/repairRequest.routes');
 const app = express();
-const PORT = 3000;
-const repairRoutes = require('./routes/repairRoutes');
-
 app.use(express.json());
-app.use('/api/v1/repair-requests', repairRoutes);
-
-app.listen(PORT, () => {
-  console.log(`Server is running on http://localhost:${PORT}`);
+// หน้ําแรก ใช้เช็กว่ําเซิร์ฟเวอร์ท ํางําน
+app.get('/', (req, res) => {
+res.json({ message: 'Repair API พร้อมใช้งําน', version: 'v1' });
 });
+app.use('/api/v1/repair-requests', repairRequestRoutes);
+// ไม่พบเส้นทําง
+app.use((req, res) => {res.status(404).json({ success: false, message: 'ไม่พบเส้นทําง ' + req.originalUrl });
+});
+// JSON ผิดรูปแบบ หรือข้อผิดพลําดอื่น
+app.use((err, req, res, next) => {
+if (err.type === 'entity.parse.failed') {
+return res.status(400).json({ success: false, message: 'รูปแบบ JSON ไม่ถูกต้อง' });
+}
+console.error(err);
+res.status(500).json({ success: false, message: 'เกิดข้อผิดพลําดภํายในเซิร์ฟเวอร์' });
+});
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`Server running on http://localhost:${PORT}`);
+});
+
+module.exports = app;
