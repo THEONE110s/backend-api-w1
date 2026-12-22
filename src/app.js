@@ -1,11 +1,13 @@
 const express = require('express');
 const repairRequestRoutes = require('./routes/repairRequest.routes');
+const reportRoutes = require('./routes/report.routes');
 const app = express();
 app.use(express.json());
 app.get('/', (req, res) => {
 res.json({ message: 'Repair API พร้อมใช้งาน', version: 'v1' });
 });
 app.use('/api/v1/repair-requests', repairRequestRoutes);
+app.use('/api/v1/reports', reportRoutes); // สัปดาห์ที่ 2 (MongoDB)
 app.use((req, res) => {
 res.status(404).json({ success: false, message: 'ไม่พบเส้นทาง ' + req.originalUrl });
 });
@@ -15,8 +17,11 @@ return res.status(400).json({ success: false, message: 'รูปแบบ JSON 
 }
 console.error(err);
 res.status(500).json({ success: false, message: 'เกิดข้อผิดพลาดภายในเซิร์ฟเวอร์' });
-});const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
 });
+const PORT = process.env.PORT || 3000;
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+  });
+}
 module.exports = app;
